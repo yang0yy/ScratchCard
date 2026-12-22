@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖誕快樂</title>
+<meta name="claude:search" content="聖誕節刮刮樂互動網頁。用手指刮開銀色塗層，就會看到藏在下面的圖片。紅色夜空、雪地、聖誕樹與一張大票券。Christmas scratch card, scratch-off ticket game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--red:#a8182b;--deep:#7c0f20;--paper:#fffaf2;--ink:#3a0b13;--pine:#0f5a45;--gold:#f3c14b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--deep),var(--red) 70%);color:var(--ink);font:700 17px/1.5 "LXGW WenKai TC","Kaiti TC","PingFang TC","Microsoft JhengHei",sans-serif}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.scene{position:relative;min-height:100%;display:grid;place-items:center;padding:20px 16px 28px;overflow:hidden}
+.land{position:absolute;inset:auto 0 0;width:100%;height:46%;pointer-events:none}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,110vh)}}
+.ticket{position:relative;width:min(100%,560px,max(280px,calc((100svh - 270px)*1.25)));background:var(--paper);border-radius:22px;padding:18px 20px 16px;text-align:center;box-shadow:0 14px 0 #5c0a17}
+h1{margin:0 0 2px;font-size:clamp(32px,8vw,46px);line-height:1.1;color:var(--red)}
+.ticket p{margin:0 0 12px}
+.stage{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:4px solid var(--gold);background:#fff}
+.stage>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+#photo{object-fit:cover}
+#foil{background:#c3cbd3;touch-action:none;transition:opacity .6s;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Ccircle cx='22' cy='22' r='19' fill='%23f3c14b' stroke='%23a8741a' stroke-width='3'/%3E%3Cpath d='M22 10l3.4 8 8.6.7-6.500 5.600 2 8.400-7.500-4.500-7.500 4.500 2-8.400-6.500-5.600 8.600-.7z' fill='%23a8741a'/%3E%3C/svg%3E") 22 22,grab}
+#foil.painted{background:none}
+#foil.done{opacity:0;pointer-events:none}
+.burst{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:4px;pointer-events:none;animation:pop 1.3s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(500deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.burst{display:none}}
+</style>
+<main class="scene">
+  <svg class="land" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <g id="tree"><path d="M-9 0h18v-30h-18z" fill="#5b2b1c"/><path d="M0-230C-14-180-38-150-62-128Q-40-122-34-124C-48-92-70-68-92-52Q-66-46-54-50-70-30-100-14 0 8 100-14 70-30 54-50 66-46 92-52 70-68 48-92 34-124 40-122 62-128 38-150 14-180 0-230z" fill="#0f5a45"/><path d="M0-230C14-180 38-150 62-128Q40-122 34-124C48-92 70-68 92-52Q66-46 54-50 70-30 100-14 50 0 10-2 30-110 0-230z" fill="#0a4334"/><path d="M0-230C-14-180-38-150-62-128-34-140-10-168 0-196 10-168 34-140 62-128 38-150 14-180 0-230z" fill="#fff"/></g>
+    </defs>
+    <path d="M0 190Q220 90 470 180T900 150 1200 190V400H0z" fill="#d98c97"/>
+    <use href="#tree" transform="translate(300 235) scale(.6)"/><use href="#tree" transform="translate(900 230) scale(.65)"/>
+    <path d="M0 260Q300 170 640 250T1200 220V400H0z" fill="#f3d5d8"/>
+    <use href="#tree" transform="translate(130 320) scale(1.15)"/><use href="#tree" transform="translate(1070 320) scale(1.2)"/>
+    <path d="M0 320Q340 260 700 330T1200 300V400H0z" fill="#fff"/>
+  </svg>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <section class="ticket" id="ticket">
+    <h1>聖誕快樂</h1>
+    <p id="hint" aria-live="polite">用手指刮開銀色區域</p>
+    <div class="stage">
+      <img id="photo" alt="">
+      <canvas id="foil" width="1000" height="750" aria-hidden="true"></canvas>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  /* ===== 只要改這裡 =====
+     把圖片和 index.html 放在同一個資料夾，再填上檔名，例如 "prize.jpg"。
+     留空就會顯示示意圖。建議用 4:3 橫式圖片，例如 1200 x 900。 */
+  const IMAGE = "";
+  const IMAGE_TEXT = "聖誕禮物示意圖";      // 圖片說明（給螢幕閱讀器）
+  const DONE_TEXT = "聖誕快樂！";           // 刮開後顯示的文字
+  const OPEN_AT = 0.55;                     // 刮開多少比例後自動全部揭曉
+  /* ====================== */
+
+  const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+    <rect width="800" height="600" fill="#f6d9a0"/><ellipse cx="400" cy="500" rx="260" ry="28" fill="#d9ab5c"/>
+    <path d="M220 270h360v230H220z" fill="#c4213a"/><path d="M430 270h150v230H430z" fill="#a0162c"/>
+    <path d="M195 210h410v75H195z" fill="#de3a50"/><path d="M430 210h175v75H430z" fill="#c4213a"/>
+    <path d="M365 210h70v290h-70z" fill="#fff6df"/>
+    <path d="M400 210C340 90 220 100 250 170 268 210 350 212 400 210zM400 210C460 90 580 100 550 170 532 210 450 212 400 210z" fill="#0f5a45"/>
+    <path d="M395 205C350 140 275 130 285 165 295 195 350 204 395 205zM405 205C450 140 525 130 515 165 505 195 450 204 405 205z" fill="#0a4334"/>
+    <circle cx="400" cy="205" r="26" fill="#15765a"/>
+    <text x="400" y="565" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="#5c0a17">示意圖，之後換成你的圖片</text></svg>`;
+  const sampleURL = "data:image/svg+xml," + encodeURIComponent(SAMPLE);
+
+  const $ = id => document.getElementById(id);
+  const photo = $("photo"), foil = $("foil"), hint = $("hint"), c = foil.getContext("2d");
+  const W = foil.width, H = foil.height, R = 58, COLS = 40, ROWS = 30;
+  const startText = hint.textContent;
+  let cells, count, last, done;
+
+  photo.onerror = () => { photo.onerror = null; photo.src = sampleURL; };
+  photo.src = IMAGE || sampleURL;
+
+  function flake(x, y, r) {
+    c.save(); c.translate(x, y); c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      c.rotate(Math.PI / 3);
+      c.moveTo(0, 0); c.lineTo(0, -r);
+      c.moveTo(-r * .25, -r * .85); c.lineTo(0, -r * .6); c.lineTo(r * .25, -r * .85);
+    }
+    c.stroke(); c.restore();
+  }
+  function paint() {
+    c.globalCompositeOperation = "source-over";
+    const g = c.createLinearGradient(0, 0, W, H);
+    [["0", "#aeb8c2"], [".3", "#e4e9ed"], [".55", "#b6c0c9"], [".8", "#dfe5ea"], ["1", "#a5b0bb"]].forEach(([p, k]) => g.addColorStop(+p, k));
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "#ffffffb0"; c.lineWidth = 5; c.lineCap = "round";
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 7; x++) flake(x * 170 + (y % 2) * 85, y * 170 + 35, 38);
+    c.fillStyle = "#7c0f20"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = '700 104px "LXGW WenKai TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    c.fillText("請刮我", W / 2, H / 2);
+    foil.classList.add("painted");
+  }
+  function reset() {
+    cells = new Uint8Array(COLS * ROWS); count = 0; last = null; done = false;
+    paint(); foil.classList.remove("done");
+    photo.alt = "尚未刮開"; hint.textContent = startText;
+  }
+  function reveal() {
+    if (done) return;
+    done = true; last = null;
+    foil.classList.add("done");
+    photo.alt = IMAGE_TEXT; hint.textContent = DONE_TEXT;
+    const colors = ["#f3c14b", "#ffffff", "#0f5a45", "#de3a50"];
+    for (let i = 0; i < 36; i++) {
+      const b = document.createElement("i"), a = i / 36 * Math.PI * 2, d = 180 + Math.random() * 180;
+      b.className = "burst"; b.style.background = colors[i % 4];
+      b.style.setProperty("--x", Math.cos(a) * d + "px"); b.style.setProperty("--y", Math.sin(a) * d + "px");
+      $("ticket").append(b); setTimeout(() => b.remove(), 1400);
+    }
+  }
+  function mark(x, y) {
+    const cw = W / COLS, ch = H / ROWS;
+    for (let j = Math.max(0, Math.floor((y - R) / ch)); j < Math.min(ROWS, (y + R) / ch); j++)
+      for (let i = Math.max(0, Math.floor((x - R) / cw)); i < Math.min(COLS, (x + R) / cw); i++)
+        if (!cells[j * COLS + i] && Math.hypot((i + .5) * cw - x, (j + .5) * ch - y) < R) { cells[j * COLS + i] = 1; count++; }
+  }
+  function scratch(e) {
+    const b = foil.getBoundingClientRect();
+    const p = { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H }, q = last || p;
+    c.globalCompositeOperation = "destination-out"; c.strokeStyle = "#000";
+    c.lineWidth = R * 2; c.lineCap = c.lineJoin = "round";
+    c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(p.x + .01, p.y); c.stroke();
+    const n = Math.ceil(Math.hypot(p.x - q.x, p.y - q.y) / 20) || 1;
+    for (let i = 0; i <= n; i++) mark(q.x + (p.x - q.x) * i / n, q.y + (p.y - q.y) * i / n);
+    last = p;
+    if (count / cells.length >= OPEN_AT) reveal();
+  }
+  foil.addEventListener("pointerdown", e => {
+    if (done || e.button || !e.isPrimary) return;
+    foil.setPointerCapture(e.pointerId); last = null; scratch(e);
+  });
+  foil.addEventListener("pointermove", e => { if (last && !done && e.isPrimary) scratch(e); });
+  for (const t of ["pointerup", "pointercancel"]) foil.addEventListener(t, () => last = null);
+
+  $("snow").innerHTML = Array.from({ length: 32 }, () => {
+    const s = 4 + Math.random() * 7, d = 8 + Math.random() * 10;
+    return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${-Math.random() * d}s"></i>`;
+  }).join("");
+
+  reset();
+  document.fonts?.load('700 104px "LXGW WenKai TC"', "請刮我").then(() => { if (!count && !done) paint(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
