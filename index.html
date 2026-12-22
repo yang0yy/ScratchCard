@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>聖誕快樂</title>
 <meta name="claude:search" content="聖誕節刮刮樂互動網頁。用手指分別刮開兩張銀色刮刮卡，就會看到各自的中獎金額。乾淨的藍色雪夜背景，兩張卡片都畫著 Q 版聖誕老人，金額位置每次隨機。Christmas scratch card, scratch-off ticket game.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Mountains+of+Christmas:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@900&family=Mountains+of+Christmas:wght@700&display=swap">
 <style>
 :root{color-scheme:light;--red:#a8182b;--deep:#7c0f20;--paper:#fffaf2;--ink:#3a0b13;--pine:#0f5a45;--gold:#f3c14b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:linear-gradient(#0e2450,#2f5f9e 75%);color:var(--ink);font:700 17px/1.5 "LXGW WenKai TC","Kaiti TC","PingFang TC","Microsoft JhengHei",sans-serif}
+body{margin:0;background:linear-gradient(#0e2450,#2f5f9e 75%);color:var(--ink);font:700 17px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -83,7 +83,7 @@ body{margin:0;background:linear-gradient(#0e2450,#2f5f9e 75%);color:var(--ink);f
     { amount: 500, image: "" },
     { amount: 100, image: "" },
   ];
-  const FOIL_TEXT = "刮開即中獎";             // 銀色塗層上的字
+  const FOIL_TEXT = "";                     // 銀色塗層上的字，留空就不顯示
   const OPEN_AT = 0.55;                     // 刮開多少比例後自動全部揭曉
   /* ====================== */
 
@@ -92,7 +92,7 @@ body{margin:0;background:linear-gradient(#0e2450,#2f5f9e 75%);color:var(--ink);f
     <g font-family="'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif" font-weight="900" text-anchor="middle" fill="#7c0f20">
     <text x="450" y="115" font-size="80">恭喜中獎</text>
     <text x="450" y="370" font-size="250" fill="#c4182f" stroke="#fff" stroke-width="22" stroke-linejoin="round" paint-order="stroke">${n}<tspan font-size="110" dx="14">元</tspan></text></g></svg>`);
-  const FONT = '700 130px "LXGW WenKai TC"', W = 900, H = 450, R = 76, COLS = 36, ROWS = 18;
+  const FONT = '900 130px "Noto Sans TC"', W = 900, H = 450, R = 76, COLS = 36, ROWS = 18;
 
   function flake(c, x, y, r) {
     c.save(); c.translate(x, y); c.beginPath();
